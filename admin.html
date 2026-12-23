@@ -94,7 +94,8 @@ const client = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-async function login(){
+async function login(){  
+  document.getElementById("loginMessage").textContent = "Tombol login berhasil dijalankan!";
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   const msg=document.getElementById("loginMessage");
