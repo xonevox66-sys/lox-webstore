@@ -113,24 +113,45 @@ async function login(){
 }
 
 async function checkAdmin(){
-  const {data:{user}}=await client.auth.getUser();
+  const { data: { user }, error: authError } =
+    await client.auth.getUser();
+
+  if(authError){
+    document.getElementById("loginMessage").textContent =
+      "Kesalahan autentikasi: " + authError.message;
+    showLogin();
+    return;
+  }
 
   if(!user){
     showLogin();
     return;
   }
 
-  const {data,error}=await client
+  const { data, error } = await client
     .from("profiles")
-    .select("is_admin")
-    .eq("id",user.id)
-    .single();
+    .select("id,is_admin")
+    .eq("id", user.id)
+    .maybeSingle();
 
-  if(error || !data || data.is_admin!==true){
-    await client.auth.signOut();
+  if(error){
+    document.getElementById("loginMessage").textContent =
+      "Kesalahan membaca profil: " + error.message;
     showLogin();
-    document.getElementById("loginMessage").textContent=
-      "Akun ini bukan admin.";
+    return;
+  }
+
+  if(!data){
+    document.getElementById("loginMessage").textContent =
+      "Profil tidak ditemukan untuk akun ini.";
+    showLogin();
+    return;
+  }
+
+  if(data.is_admin !== true){
+    document.getElementById("loginMessage").textContent =
+      "Status admin bukan true.";
+    showLogin();
     return;
   }
 
@@ -141,176 +162,3 @@ async function checkAdmin(){
   loadProducts();
   loadOrders();
 }
-
-function showLogin(){
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("logout").classList.add("hidden");
-}
-
-async function logout(){
-  await client.auth.signOut();
-  showLogin();
-}
-
-function rupiah(value){
-  return "Rp"+Number(value).toLocaleString("id-ID");
-}
-
-async function loadProducts(){
-  const box=document.getElementById("productList");
-  const {data,error}=await client
-    .from("products")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(error){box.textContent=error.message;return;}
-  box.innerHTML="";
-
-  if(!data.length){
-    box.textContent="Belum ada produk.";
-    return;
-  }
-
-  data.forEach(p=>{
-    const div=document.createElement("div");
-    div.className="product";
-
-    const img=document.createElement("img");
-    img.src=p.image_url || "https://placehold.co/100x80?text=Produk";
-    img.alt=p.name;
-
-    const info=document.createElement("span");
-    info.textContent=p.name+" - "+rupiah(p.price)+
-      " | Stok: "+p.stock;
-
-    const edit=document.createElement("button");
-    edit.textContent="Edit";
-    edit.onclick=()=>editProduct(p);
-
-    const del=document.createElement("button");
-    del.textContent="Hapus";
-    del.className="danger";
-    del.onclick=()=>deleteProduct(p.id);
-
-    div.append(img,info,document.createElement("br"),edit,del);
-    box.appendChild(div);
-  });
-}
-
-async function saveProduct(){
-  const id=document.getElementById("productId").value;
-  const name=document.getElementById("name").value.trim();
-  const description=document.getElementById("description").value.trim();
-  const price=Number(document.getElementById("price").value);
-  const image_url=document.getElementById("image").value.trim();
-  const stock=Number(document.getElementById("stock").value);
-  const msg=document.getElementById("message");
-
-  if(!name || price<0 || !Number.isFinite(price) ||
-     !Number.isInteger(stock) || stock<0){
-    msg.textContent="Periksa nama, harga, dan stok.";
-    return;
-  }
-
-  const product={name,description,price,image_url,stock};
-
-  const result=id
-    ? await client.from("products").update(product).eq("id",id)
-    : await client.from("products").insert(product);
-
-  if(result.error){
-    msg.textContent="Gagal: "+result.error.message;
-    return;
-  }
-
-  msg.textContent="Produk berhasil disimpan!";
-  resetForm();
-  loadProducts();
-}
-
-function editProduct(p){
-  document.getElementById("productId").value=p.id;
-  document.getElementById("name").value=p.name;
-  document.getElementById("description").value=p.description||"";
-  document.getElementById("price").value=p.price;
-  document.getElementById("image").value=p.image_url||"";
-  document.getElementById("stock").value=p.stock;
-  document.getElementById("formTitle").textContent="Edit Produk";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function resetForm(){
-  ["productId","name","description","price","image","stock"]
-    .forEach(id=>document.getElementById(id).value="");
-  document.getElementById("formTitle").textContent="Tambah Produk";
-}
-
-async function deleteProduct(id){
-  if(!confirm("Yakin ingin menghapus produk ini?"))return;
-
-  const {error}=await client.from("products").delete().eq("id",id);
-
-  document.getElementById("message").textContent=
-    error?"Gagal menghapus: "+error.message:"Produk berhasil dihapus.";
-
-  loadProducts();
-}
-
-async function loadOrders(){
-  const box=document.getElementById("orderList");
-  const {data,error}=await client
-    .from("orders")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(error){box.textContent=error.message;return;}
-  box.innerHTML="";
-
-  if(!data.length){
-    box.textContent="Belum ada pesanan.";
-    return;
-  }
-
-  data.forEach(o=>{
-    const div=document.createElement("div");
-    div.className="order";
-
-    const title=document.createElement("b");
-    title.textContent="Pesanan #"+o.id+" - "+rupiah(o.total);
-
-    const detail=document.createElement("p");
-    detail.textContent="Status: "+o.status+
-      " | Pelanggan: "+o.user_id;
-
-    const select=document.createElement("select");
-    ["pending","paid","processing","shipped","completed","cancelled"]
-      .forEach(s=>{
-        const option=document.createElement("option");
-        option.value=s;
-        option.textContent=s;
-        select.appendChild(option);
-      });
-
-    select.value=o.status;
-
-    const save=document.createElement("button");
-    save.textContent="Ubah Status";
-    save.onclick=async()=>{
-      const {error}=await client.from("orders")
-        .update({status:select.value}).eq("id",o.id);
-      document.getElementById("message").textContent=
-        error?"Gagal: "+error.message:"Status pesanan diperbarui.";
-      loadOrders();
-    };
-
-    div.append(title,detail,select,save);
-    box.appendChild(div);
-  });
-}
-
-// Periksa sesi login yang masih aktif
-checkAdmin();
-</script>
-</body>
-</html>
