@@ -5,87 +5,92 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOX STORE - Admin</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f7;color:#222;font-family:Arial,sans-serif}
-header{background:#171717;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center}
-header b{color:#00dfa0;font-size:22px}
-main{max-width:1000px;margin:30px auto;padding:0 18px}
-.card{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 12px #0000000c}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ddd;border-radius:7px;font-size:15px}
-button{padding:11px 16px;border:0;border-radius:7px;background:#00c98b;color:#111;font-weight:bold;cursor:pointer;margin:4px}
-.danger{background:#ffe1e1;color:#a00}
-.secondary{background:#222;color:white}
-.hidden{display:none}
-.product,.order{padding:13px 0;border-bottom:1px solid #eee}
-.product img{width:65px;height:55px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:10px}
-small{color:#666}
-#message{margin:12px 0;color:#087b56}
+body{margin:0;background:#10131c;color:#fff;font-family:Arial,sans-serif}
+header{background:#191f2e;padding:20px;display:flex;justify-content:space-between;align-items:center}
+main{max-width:900px;margin:25px auto;padding:15px}
+.card{background:#1b2232;padding:22px;border-radius:12px;margin-bottom:20px}
+h1,h2{margin-top:0}
+input,textarea,select{display:block;width:100%;padding:12px;margin:9px 0 16px;border:1px solid #39445b;border-radius:7px;background:#101725;color:white}
+button{padding:11px 17px;border:0;border-radius:7px;background:#2878f0;color:white;cursor:pointer;margin:4px}
+button.secondary{background:#566174}
+button.danger{background:#d43b48}
+.product,.order{background:#111827;padding:14px;border-radius:8px;margin:12px 0}
+.product img{width:65px;height:65px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:12px}
+.hidden{display:none!important}
+.message{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;color:#cbd5e1}
 </style>
 </head>
 <body>
+
 <header>
-  <b>LOX STORE ADMIN</b>
+  <h2>LOX STORE ADMIN</h2>
   <button id="logout" class="secondary hidden" onclick="logout()">Keluar</button>
 </header>
 
 <main>
-<section class="card" id="loginBox">
-  <h2>Login Admin</h2>
-  <p>Masuk menggunakan akun admin LOX STORE.</p>
-  <label>Email</label>
-  <input id="email" type="email" placeholder="Email admin">
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="login()">Masuk</button>
-  <p id="loginMessage"></p>
-</section>
+  <section class="card" id="loginBox">
+    <h2>Login Admin</h2>
+    <p>Masuk menggunakan akun admin LOX STORE.</p>
 
-<section id="dashboard" class="hidden">
-  <div class="card">
-    <h2>Dashboard Admin</h2>
-    <p>Selamat datang di pengelolaan LOX STORE.</p>
-    <p id="message"></p>
-  </div>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="Email admin">
 
-  <div class="card">
-    <h2 id="formTitle">Tambah Produk</h2>
-    <input type="hidden" id="productId">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
 
-    <label>Nama produk</label>
-    <input id="name" placeholder="Nama produk">
+    <button onclick="login()">Masuk</button>
+    <p id="loginMessage" class="message"></p>
+  </section>
 
-    <label>Deskripsi</label>
-    <textarea id="description" placeholder="Deskripsi produk"></textarea>
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>Dashboard Admin</h2>
+      <p>Selamat datang di LOX STORE.</p>
+      <p id="message" class="message"></p>
+    </div>
 
-    <label>Harga (Rupiah)</label>
-    <input id="price" type="number" min="0" placeholder="50000">
+    <div class="card">
+      <h2 id="formTitle">Tambah Produk</h2>
+      <input type="hidden" id="productId">
 
-    <label>Link foto produk</label>
-    <input id="image" type="url" placeholder="https://alamat-foto.jpg">
+      <label>Nama produk</label>
+      <input id="name" placeholder="Nama produk">
 
-    <label>Stok</label>
-    <input id="stock" type="number" min="0" placeholder="10">
+      <label>Deskripsi</label>
+      <textarea id="description" placeholder="Deskripsi produk"></textarea>
 
-    <button onclick="saveProduct()">Simpan Produk</button>
-    <button class="secondary" onclick="resetForm()">Batal</button>
-  </div>
+      <label>Harga (Rupiah)</label>
+      <input id="price" type="number" min="0" placeholder="50000">
 
-  <div class="card">
-    <h2>Daftar Produk</h2>
-    <div id="productList">Memuat produk...</div>
-  </div>
+      <label>Link foto produk</label>
+      <input id="image" type="url" placeholder="https://alamat-foto.jpg">
 
-  <div class="card">
-    <h2>Pesanan Pelanggan</h2>
-    <div id="orderList">Memuat pesanan...</div>
-  </div>
-</section>
+      <label>Stok</label>
+      <input id="stock" type="number" min="0" placeholder="10">
+
+      <button onclick="saveProduct()">Simpan Produk</button>
+      <button class="secondary" onclick="resetForm()">Batal</button>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Produk</h2>
+      <button onclick="loadProducts()">Muat Ulang Produk</button>
+      <div id="productList">Memuat produk...</div>
+    </div>
+
+    <div class="card">
+      <h2>Pesanan Pelanggan</h2>
+      <button onclick="loadOrders()">Muat Ulang Pesanan</button>
+      <div id="orderList">Memuat pesanan...</div>
+    </div>
+  </section>
 </main>
 
 <script>
-// ISI DENGAN PROJECT URL DAN PUBLISHABLE KEY MILIKMU
 const SUPABASE_URL = "https://rlukcankekknitscajeq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GKZKkRF3lrz-f2jweCUsRg_P2tp8jIk";
 
@@ -94,72 +99,285 @@ const client = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-async function login(){  
-  document.getElementById("loginMessage").textContent = "Tombol login berhasil dijalankan!";
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const msg=document.getElementById("loginMessage");
-  msg.textContent="Memeriksa akun...";
-
-  const {data,error}=await client.auth.signInWithPassword({
-    email,password
-  });
-
-  if(error){
-    msg.textContent="Login gagal: "+error.message;
-    return;
-  }
-
-  await checkAdmin();
+function showLogin(message=""){
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("logout").classList.add("hidden");
+  document.getElementById("loginMessage").textContent=message;
 }
 
-async function checkAdmin(){
-  const { data: { user }, error: authError } =
-    await client.auth.getUser();
-
-  if(authError){
-    document.getElementById("loginMessage").textContent =
-      "Kesalahan autentikasi: " + authError.message;
-    showLogin();
-    return;
-  }
-
-  if(!user){
-    showLogin();
-    return;
-  }
-
-  const { data, error } = await client
-    .from("profiles")
-    .select("id,is_admin")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if(error){
-    document.getElementById("loginMessage").textContent =
-      "Kesalahan membaca profil: " + error.message;
-    showLogin();
-    return;
-  }
-
-  if(!data){
-    document.getElementById("loginMessage").textContent =
-      "Profil tidak ditemukan untuk akun ini.";
-    showLogin();
-    return;
-  }
-
-  if(data.is_admin !== true){
-    document.getElementById("loginMessage").textContent =
-      "Status admin bukan true.";
-    showLogin();
-    return;
-  }
-
+function showDashboard(){
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
   document.getElementById("logout").classList.remove("hidden");
-
-  loadProducts();
-  loadOrders();
 }
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const msg=document.getElementById("loginMessage");
+
+  if(!email || !password){
+    msg.textContent="Masukkan email dan password.";
+    return;
+  }
+
+  msg.textContent="Sedang memeriksa akun...";
+
+  try{
+    const {error}=await client.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error){
+      msg.textContent="Login gagal: "+error.message;
+      return;
+    }
+
+    await checkAdmin();
+  }catch(error){
+    msg.textContent="Terjadi kesalahan: "+error.message;
+  }
+}
+
+async function checkAdmin(){
+  const msg=document.getElementById("loginMessage");
+  msg.textContent="Memeriksa hak akses admin...";
+
+  try{
+    const {data:{user},error:authError}=await client.auth.getUser();
+
+    if(authError) throw authError;
+
+    if(!user){
+      showLogin("Silakan login terlebih dahulu.");
+      return;
+    }
+
+    const {data,error}=await client
+      .from("profiles")
+      .select("id,is_admin")
+      .eq("id",user.id)
+      .maybeSingle();
+
+    if(error){
+      showLogin("Gagal membaca profil: "+error.message);
+      return;
+    }
+
+    if(!data){
+      showLogin("Profil akun tidak ditemukan.");
+      return;
+    }
+
+    if(data.is_admin!==true){
+      await client.auth.signOut();
+      showLogin("Akun ini belum memiliki akses admin.");
+      return;
+    }
+
+    showDashboard();
+    document.getElementById("message").textContent=
+      "Login berhasil: "+user.email;
+
+    await loadProducts();
+    await loadOrders();
+
+  }catch(error){
+    showLogin("Kesalahan: "+error.message);
+  }
+}
+
+async function logout(){
+  await client.auth.signOut();
+  showLogin("Kamu sudah keluar.");
+}
+
+function rupiah(value){
+  return "Rp"+Number(value).toLocaleString("id-ID");
+}
+
+async function loadProducts(){
+  const box=document.getElementById("productList");
+  box.textContent="Memuat produk...";
+
+  const {data,error}=await client
+    .from("products")
+    .select("*");
+
+  if(error){
+    box.textContent="Gagal memuat produk: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+
+  if(!data || data.length===0){
+    box.textContent="Belum ada produk.";
+    return;
+  }
+
+  data.forEach(p=>{
+    const div=document.createElement("div");
+    div.className="product";
+
+    const img=document.createElement("img");
+    img.src=p.image_url || "https://placehold.co/100x80?text=Produk";
+    img.alt=p.name || "Produk";
+
+    const info=document.createElement("p");
+    info.textContent=(p.name || "Tanpa nama")+" - "+
+      rupiah(p.price)+" | Stok: "+p.stock;
+
+    const edit=document.createElement("button");
+    edit.textContent="Edit";
+    edit.onclick=()=>editProduct(p);
+
+    const del=document.createElement("button");
+    del.textContent="Hapus";
+    del.className="danger";
+    del.onclick=()=>deleteProduct(p.id);
+
+    div.append(img,info,edit,del);
+    box.appendChild(div);
+  });
+}
+
+async function saveProduct(){
+  const id=document.getElementById("productId").value;
+  const name=document.getElementById("name").value.trim();
+  const description=document.getElementById("description").value.trim();
+  const price=Number(document.getElementById("price").value);
+  const image_url=document.getElementById("image").value.trim();
+  const stock=Number(document.getElementById("stock").value);
+  const msg=document.getElementById("message");
+
+  if(!name || document.getElementById("price").value==="" ||
+     price<0 || !Number.isFinite(price) ||
+     document.getElementById("stock").value==="" ||
+     !Number.isInteger(stock) || stock<0){
+    msg.textContent="Periksa nama, harga, dan stok.";
+    return;
+  }
+
+  const product={name,description,price,image_url,stock};
+  msg.textContent="Menyimpan produk...";
+
+  const result=id
+    ? await client.from("products").update(product).eq("id",id)
+    : await client.from("products").insert(product);
+
+  if(result.error){
+    msg.textContent="Gagal menyimpan: "+result.error.message;
+    return;
+  }
+
+  msg.textContent="Produk berhasil disimpan!";
+  resetForm();
+  await loadProducts();
+}
+
+function editProduct(p){
+  document.getElementById("productId").value=p.id;
+  document.getElementById("name").value=p.name || "";
+  document.getElementById("description").value=p.description || "";
+  document.getElementById("price").value=p.price;
+  document.getElementById("image").value=p.image_url || "";
+  document.getElementById("stock").value=p.stock;
+  document.getElementById("formTitle").textContent="Edit Produk";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm(){
+  ["productId","name","description","price","image","stock"]
+    .forEach(id=>document.getElementById(id).value="");
+  document.getElementById("formTitle").textContent="Tambah Produk";
+}
+
+async function deleteProduct(id){
+  if(!confirm("Yakin ingin menghapus produk ini?")) return;
+
+  const {error}=await client.from("products").delete().eq("id",id);
+
+  if(error){
+    document.getElementById("message").textContent=
+      "Gagal menghapus: "+error.message;
+    return;
+  }
+
+  document.getElementById("message").textContent=
+    "Produk berhasil dihapus.";
+
+  await loadProducts();
+}
+
+async function loadOrders(){
+  const box=document.getElementById("orderList");
+  box.textContent="Memuat pesanan...";
+
+  const {data,error}=await client
+    .from("orders")
+    .select("*");
+
+  if(error){
+    box.textContent="Gagal memuat pesanan: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+
+  if(!data || data.length===0){
+    box.textContent="Belum ada pesanan.";
+    return;
+  }
+
+  data.forEach(o=>{
+    const div=document.createElement("div");
+    div.className="order";
+
+    const title=document.createElement("b");
+    title.textContent="Pesanan #"+o.id+" - "+rupiah(o.total);
+
+    const detail=document.createElement("p");
+    detail.textContent="Status: "+o.status+
+      " | Pelanggan: "+o.user_id;
+
+    const select=document.createElement("select");
+
+    ["pending","paid","processing","shipped","completed","cancelled"]
+      .forEach(s=>{
+        const option=document.createElement("option");
+        option.value=s;
+        option.textContent=s;
+        select.appendChild(option);
+      });
+
+    select.value=o.status;
+
+    const save=document.createElement("button");
+    save.textContent="Ubah Status";
+
+    save.onclick=async()=>{
+      const {error}=await client
+        .from("orders")
+        .update({status:select.value})
+        .eq("id",o.id);
+
+      document.getElementById("message").textContent=
+        error?"Gagal: "+error.message:"Status pesanan diperbarui.";
+
+      await loadOrders();
+    };
+
+    div.append(title,detail,select,save);
+    box.appendChild(div);
+  });
+}
+
+// Periksa sesi yang masih aktif ketika halaman dibuka
+checkAdmin();
+</script>
+
+</body>
+</html>
